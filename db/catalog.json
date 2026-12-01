@@ -1,0 +1,367 @@
+[
+  {
+    "product_id": "ZM-ORTHO-ESN-001",
+    "product_name": "Zap Ortho Essential Mattress",
+    "brand": "Zap Originals",
+    "slug": "zap-ortho-essential-mattress",
+    "category": "Orthopedic",
+    "short_description": "Reliable orthopedic support mattress with a medium-firm feel, built for everyday back support at an accessible price.",
+    "long_description": "The Zap Ortho Essential Mattress combines a 1-inch memory foam comfort layer with a medium-firm HR foam base for balanced back support at an accessible price. Designed for everyday sleepers who want consistent support without the premium price tag.",
+    "variants": [
+      {
+        "size_label": "Single",
+        "dimensions_in": "72x36x6",
+        "thickness_in": 6,
+        "mrp": 9499,
+        "discount_percent": 31,
+        "selling_price": 6537,
+        "bank_offer_price": 6079,
+        "inventory_count": 999
+      },
+      {
+        "size_label": "Queen",
+        "dimensions_in": "78x60x6",
+        "thickness_in": 6,
+        "mrp": 12999,
+        "discount_percent": 33,
+        "selling_price": 8709,
+        "bank_offer_price": 8099,
+        "inventory_count": 27
+      }
+    ],
+    "warehouse_zone": "NCR",
+    "instant_delivery_eligible": false,
+    "standard_eta_hours": 24,
+    "pickup_available": false,
+    "firmness": "Medium-Firm",
+    "material_layers": "1\" Memory Foam + 5\" HR Foam Base",
+    "warranty_years": 7,
+    "trial_period_days": 100,
+    "recommended_for": [],
+    "medical_tags": [],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1631049035182-249067d7618e?w=800&q=80"
+    ],
+    "faq_block": [],
+    "status": "live",
+    "emi_available": false,
+    "created_at": "2026-09-01T00:00:00.000Z",
+    "updated_at": "2026-11-23T06:05:28.865Z",
+    "brand_sku": "ZO-QN-ORTHO-6IN",
+    "payment_options": [
+      "cod",
+      "prepay"
+    ]
+  },
+  {
+    "product_id": "ZM-MEMFOAM-DLX-002",
+    "product_name": "Zap Memory Foam Deluxe",
+    "brand": "SleepWell",
+    "slug": "zap-memory-foam-deluxe",
+    "series_name": "Classic",
+    "series_tagline": "Soft hug with pressure relief",
+    "category": "Memory Foam",
+    "short_description": "Plush memory foam mattress that contours to your body",
+    "long_description": "A deep-comfort memory foam mattress that cradles the body and relieves pressure on shoulders and hips. Ideal for side sleepers who want a soft, enveloping feel.",
+    "variants": [
+      {
+        "size_label": "Queen",
+        "dimensions_in": "78x60x8",
+        "thickness_in": 8,
+        "mrp": 15999,
+        "discount_percent": 35,
+        "selling_price": 10399,
+        "bank_offer_price": 9699,
+        "inventory_count": 18
+      }
+    ],
+    "warehouse_zone": "Bangalore",
+    "instant_delivery_eligible": true,
+    "standard_eta_hours": 24,
+    "pickup_available": true,
+    "firmness": "Soft",
+    "material_layers": "2\" Memory Foam + 6\" HD Base Foam",
+    "cover_fabric": "300 GSM Quilted Knit Fabric",
+    "warranty_years": 10,
+    "trial_period_days": 100,
+    "recommended_for": [
+      "Side Sleepers",
+      "Light Body Type"
+    ],
+    "medical_tags": [
+      "Pressure Relief",
+      "Joint Pain"
+    ],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1505693314120-0d443867891c?w=800&q=80"
+    ],
+    "rating_avg": 4.3,
+    "rating_count": 289,
+    "meta_title": "Zap Memory Foam Deluxe - Same Day Delivery",
+    "meta_description": "Plush memory foam mattress, same-day delivery, 10-year warranty.",
+    "faq_block": [
+      {
+        "q": "Does it sleep hot?",
+        "a": "Moderate; pair with a cooling cover for best results."
+      }
+    ],
+    "status": "live",
+    "emi_available": true,
+    "created_at": "2026-09-05T00:00:00.000Z",
+    "updated_at": "2026-09-05T00:00:00.000Z",
+    "brand_sku": "SW-QN-MF-8IN",
+    "payment_options": [
+      "cod",
+      "prepay"
+    ]
+  },
+  {
+    "product_id": "ZM-LATEX-NAT-003",
+    "product_name": "Zap EcoLatex Natural",
+    "brand": "Duroflex",
+    "slug": "zap-ecolatex-natural",
+    "series_name": "Infiniti",
+    "series_tagline": "Cool, responsive natural latex comfort",
+    "category": "Latex",
+    "short_description": "Natural latex mattress with 7-zone ergonomic support",
+    "long_description": "Made from natural latex with seven ergonomic zones, this mattress stays cool, responds quickly to movement, and offers long-lasting durability for eco-conscious buyers.",
+    "variants": [
+      {
+        "size_label": "King",
+        "dimensions_in": "78x72x8",
+        "thickness_in": 8,
+        "mrp": 28999,
+        "discount_percent": 30,
+        "selling_price": 20299,
+        "bank_offer_price": 19099,
+        "inventory_count": 9
+      }
+    ],
+    "warehouse_zone": "Mumbai",
+    "instant_delivery_eligible": true,
+    "standard_eta_hours": 24,
+    "pickup_available": true,
+    "firmness": "Medium",
+    "material_layers": "8\" Natural Latex Core with 7-Zone Design",
+    "cover_fabric": "Organic Cotton Breathable Cover",
+    "warranty_years": 12,
+    "trial_period_days": 100,
+    "recommended_for": [
+      "Hot Sleepers",
+      "Eco-Conscious Buyers",
+      "Back Sleepers"
+    ],
+    "medical_tags": [
+      "Spine Support",
+      "Temperature Regulation"
+    ],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1631049035182-249067d7618e?w=800&q=80"
+    ],
+    "rating_avg": 4.6,
+    "rating_count": 142,
+    "meta_title": "Zap EcoLatex Natural Mattress - Same Day Delivery",
+    "meta_description": "Natural latex mattress, same-day delivery, 12-year warranty.",
+    "faq_block": [
+      {
+        "q": "Is it eco-friendly?",
+        "a": "Yes, made from natural latex with an organic cotton cover."
+      }
+    ],
+    "status": "live",
+    "emi_available": true,
+    "created_at": "2026-09-10T00:00:00.000Z",
+    "updated_at": "2026-09-10T00:00:00.000Z",
+    "brand_sku": "DX-KG-LATEX-8IN",
+    "payment_options": [
+      "prepay",
+      "call"
+    ]
+  },
+  {
+    "product_id": "ZM-SPRING-PKT-004",
+    "product_name": "Zap Pocket Spring Elevate",
+    "brand": "Kurl-on",
+    "slug": "zap-pocket-spring-elevate",
+    "series_name": "Classic",
+    "series_tagline": "Responsive bounce with zero motion transfer",
+    "category": "Pocket Spring",
+    "short_description": "Individually pocketed springs with memory foam top layer",
+    "long_description": "Individually wrapped coils move independently to isolate motion, paired with a memory foam comfort layer. Ideal for couples who don't want to feel each other's movement at night.",
+    "variants": [
+      {
+        "size_label": "Queen",
+        "dimensions_in": "78x60x8",
+        "thickness_in": 8,
+        "mrp": 24999,
+        "discount_percent": 32,
+        "selling_price": 16999,
+        "bank_offer_price": 15999,
+        "inventory_count": 15
+      }
+    ],
+    "warehouse_zone": "NCR",
+    "instant_delivery_eligible": true,
+    "standard_eta_hours": 24,
+    "pickup_available": true,
+    "firmness": "Medium-Firm",
+    "material_layers": "1.5\" Memory Foam + 6.5\" Pocket Spring Core",
+    "cover_fabric": "Breathable Knit Fabric",
+    "warranty_years": 10,
+    "trial_period_days": 100,
+    "recommended_for": [
+      "Couples",
+      "Heavy Body Type",
+      "Back Sleepers"
+    ],
+    "medical_tags": [
+      "Spine Support",
+      "Motion Isolation"
+    ],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=800&q=80"
+    ],
+    "rating_avg": 4.4,
+    "rating_count": 201,
+    "meta_title": "Zap Pocket Spring Elevate - Same Day Delivery",
+    "meta_description": "Pocket spring mattress with zero motion transfer, same-day delivery.",
+    "faq_block": [
+      {
+        "q": "Good for couples?",
+        "a": "Yes, zero motion transfer design."
+      }
+    ],
+    "status": "live",
+    "emi_available": true,
+    "created_at": "2026-09-15T00:00:00.000Z",
+    "updated_at": "2026-09-15T00:00:00.000Z",
+    "brand_sku": "KO-QN-POCKET-8IN",
+    "payment_options": [
+      "cod",
+      "call"
+    ]
+  },
+  {
+    "product_id": "ZM-GRID-COOL-005",
+    "product_name": "Zap XpertGrid Cooling",
+    "brand": "Zap Originals",
+    "slug": "zap-xpertgrid-cooling",
+    "series_name": "Ultra",
+    "series_tagline": "Adaptive cooling grid for hot sleepers",
+    "category": "Grid/Cooling",
+    "short_description": "Flexible polymer grid for cushioning with maximum airflow",
+    "long_description": "A flexible polymer grid layer flexes under shoulders and hips while staying firm under the back, combining cushioning and support. Its open structure makes it the coolest-sleeping option in the range.",
+    "variants": [
+      {
+        "size_label": "King",
+        "dimensions_in": "78x72x10",
+        "thickness_in": 10,
+        "mrp": 34999,
+        "discount_percent": 29,
+        "selling_price": 24849,
+        "bank_offer_price": 23599,
+        "inventory_count": 6
+      }
+    ],
+    "warehouse_zone": "Bangalore",
+    "instant_delivery_eligible": true,
+    "standard_eta_hours": 24,
+    "pickup_available": true,
+    "firmness": "Medium",
+    "material_layers": "2\" Polymer Grid + 8\" HR Foam Base",
+    "cover_fabric": "Cool-Touch Performance Fabric",
+    "warranty_years": 10,
+    "trial_period_days": 100,
+    "recommended_for": [
+      "Hot Sleepers",
+      "Athletes",
+      "Back Pain"
+    ],
+    "medical_tags": [
+      "Temperature Regulation",
+      "Spine Support"
+    ],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+    ],
+    "rating_avg": 4.7,
+    "rating_count": 98,
+    "meta_title": "Zap XpertGrid Cooling Mattress - Same Day Delivery",
+    "meta_description": "Cooling grid mattress for hot sleepers, same-day delivery.",
+    "faq_block": [
+      {
+        "q": "Does it really sleep cooler?",
+        "a": "Yes, the open grid structure allows airflow unlike dense foam."
+      }
+    ],
+    "status": "live",
+    "emi_available": true,
+    "created_at": "2026-09-20T00:00:00.000Z",
+    "updated_at": "2026-09-20T00:00:00.000Z",
+    "brand_sku": "ZO-KG-GRID-10IN",
+    "payment_options": [
+      "cod",
+      "prepay",
+      "call"
+    ]
+  },
+  {
+    "product_id": "ZM-FOLD-TRI-006",
+    "product_name": "Zap Foldable Tri-Fold",
+    "brand": "SleepWell",
+    "slug": "zap-foldable-trifold",
+    "series_name": "Essential",
+    "series_tagline": "Compact comfort for guests and travel",
+    "category": "Foldable",
+    "short_description": "Tri-fold foam mattress for guests, kids, and flexible use",
+    "long_description": "A lightweight, tri-fold foam mattress that stores flat when not in use. Easy to carry, quick to set up, and ideal for guest rooms, kids, or floor seating.",
+    "variants": [
+      {
+        "size_label": "Single",
+        "dimensions_in": "72x36x4",
+        "thickness_in": 4,
+        "mrp": 4999,
+        "discount_percent": 28,
+        "selling_price": 3599,
+        "bank_offer_price": 3299,
+        "inventory_count": 55
+      }
+    ],
+    "warehouse_zone": "NCR",
+    "instant_delivery_eligible": true,
+    "standard_eta_hours": 24,
+    "pickup_available": true,
+    "firmness": "Medium",
+    "material_layers": "3-Layer HD Foam Core",
+    "cover_fabric": "Zippered Cotton Cover",
+    "warranty_years": 5,
+    "trial_period_days": 100,
+    "recommended_for": [
+      "Guests",
+      "Kids",
+      "Budget Buyers"
+    ],
+    "medical_tags": [],
+    "image_urls": [
+      "https://images.unsplash.com/photo-1588046130717-0eb0c9a3ba15?w=800&q=80"
+    ],
+    "rating_avg": 4.1,
+    "rating_count": 167,
+    "meta_title": "Zap Foldable Tri-Fold Mattress - Same Day Delivery",
+    "meta_description": "Foldable mattress for guests, same-day delivery.",
+    "faq_block": [
+      {
+        "q": "Can it be used daily?",
+        "a": "Best for occasional/guest use rather than everyday primary sleeping."
+      }
+    ],
+    "status": "live",
+    "emi_available": false,
+    "created_at": "2026-09-22T00:00:00.000Z",
+    "updated_at": "2026-09-22T00:00:00.000Z",
+    "brand_sku": "SW-SG-FOLD-4IN",
+    "payment_options": [
+      "cod"
+    ]
+  }
+]

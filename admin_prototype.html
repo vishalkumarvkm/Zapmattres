@@ -1,0 +1,1066 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Zapmattress Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: fixed left sidebar (nav) + top bar + scrollable content column; collapses to a horizontal tab strip under 880px. */
+  :root{
+    --bg:#F5F7FB; --surface:#FFFFFF; --surface-2:#EDF0F6; --border:#E1E5EC;
+    --text:#171A21; --text-muted:#5B6372; --text-faint:#8991A1;
+    --accent:#3450DE; --accent-ink:#FFFFFF; --accent-soft:#E8ECFD;
+    --success:#1C9A64; --success-soft:#E3F7EC;
+    --warning:#B4790A; --warning-soft:#FCF0DA;
+    --danger:#D6453F; --danger-soft:#FBE7E6;
+    --info:#3450DE; --info-soft:#E8ECFD;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12141B; --surface:#1A1D26; --surface-2:#21242F; --border:#2B2F3C;
+      --text:#ECEEF3; --text-muted:#9AA2B4; --text-faint:#6B7280;
+      --accent:#7C90FF; --accent-ink:#0E1020; --accent-soft:#232A4A;
+      --success:#34C98C; --success-soft:#163228;
+      --warning:#E7A93C; --warning-soft:#332715;
+      --danger:#F0706B; --danger-soft:#3A1E1E;
+      --info:#7C90FF; --info-soft:#232A4A;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12141B; --surface:#1A1D26; --surface-2:#21242F; --border:#2B2F3C;
+    --text:#ECEEF3; --text-muted:#9AA2B4; --text-faint:#6B7280;
+    --accent:#7C90FF; --accent-ink:#0E1020; --accent-soft:#232A4A;
+    --success:#34C98C; --success-soft:#163228;
+    --warning:#E7A93C; --warning-soft:#332715;
+    --danger:#F0706B; --danger-soft:#3A1E1E;
+    --info:#7C90FF; --info-soft:#232A4A;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    padding-left:max(0px, env(safe-area-inset-left,0px));
+    padding-right:max(0px, env(safe-area-inset-right,0px));
+  }
+  h1,h2,h3,.brand{font-family:'Space Grotesk',system-ui,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  button{font-family:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  ::selection{background:var(--accent-soft)}
+
+  /* ---------- Login ---------- */
+  #login-view{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:32px max(16px, env(safe-area-inset-left,0px)) 32px max(16px, env(safe-area-inset-right,0px));
+  }
+  .login-card{
+    width:100%; max-width:380px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:36px 32px; box-shadow:0 1px 2px rgba(20,24,38,.04);
+  }
+  .login-logo{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+  .login-logo .mark{
+    width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none;
+  }
+  .login-logo .word{font-weight:700;font-size:18px;letter-spacing:-.01em}
+  .login-sub{color:var(--text-muted);font-size:13px;margin:0 0 28px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-muted);margin-bottom:6px}
+  .field input,.field select{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px;
+    background:var(--bg); color:var(--text); outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .field .hint{font-size:11px; color:var(--text-faint); margin-top:5px; line-height:1.4}
+  .btn{
+    appearance:none; border:none; cursor:pointer; border-radius:9px; font-weight:600; font-size:13.5px;
+    padding:10px 16px; display:inline-flex; align-items:center; gap:7px; line-height:1.2;
+  }
+  .btn-primary{background:var(--accent); color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-block{width:100%; justify-content:center; padding:11px 16px}
+  .btn-ghost{background:transparent; color:var(--text-muted); border:1px solid var(--border)}
+  .btn-ghost:hover{color:var(--text); border-color:var(--text-faint)}
+  .login-hint{
+    margin-top:18px; font-size:12px; color:var(--text-faint); background:var(--surface-2);
+    border-radius:8px; padding:10px 12px; line-height:1.5;
+  }
+  .login-error{color:var(--danger); font-size:12.5px; margin:-6px 0 14px; display:none}
+
+  /* ---------- Admin shell ---------- */
+  #admin-view{display:none}
+  .shell{display:flex; min-height:100vh}
+  .sidebar{
+    width:216px; flex:none; background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:20px 14px;
+    position:sticky; top:0; height:100vh;
+    padding-top:max(20px, env(safe-area-inset-top,0px));
+    padding-bottom:max(20px, env(safe-area-inset-bottom,0px));
+  }
+  .sidebar .login-logo{padding:0 8px; margin-bottom:26px}
+  .nav{display:flex; flex-direction:column; gap:2px}
+  .nav-item{
+    display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px;
+    color:var(--text-muted); font-size:13.5px; font-weight:600; cursor:pointer; border:none;
+    background:transparent; text-align:left; width:100%;
+  }
+  .nav-item svg{flex:none; opacity:.85}
+  .nav-item:hover{background:var(--surface-2); color:var(--text)}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent)}
+  .nav-tag{
+    margin-left:auto; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:99px;
+    background:var(--surface-2); color:var(--text-faint);
+  }
+  .sidebar-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--border)}
+  .demo-pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600;
+    color:var(--text-faint); background:var(--surface-2); padding:5px 9px; border-radius:99px; margin-bottom:10px;
+  }
+  .demo-pill .dot{width:6px;height:6px;border-radius:99px;background:var(--warning)}
+
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
+  .topbar{
+    position:sticky; top:0; z-index:5; background:var(--bg);
+    border-bottom:1px solid var(--border);
+    padding:18px max(20px, env(safe-area-inset-right,0px)) 16px max(20px, env(safe-area-inset-left,0px));
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .topbar h1{font-size:19px; margin:0}
+  .topbar .sub{font-size:12.5px; color:var(--text-muted); margin-top:2px}
+  .content{padding:20px max(20px, env(safe-area-inset-right,0px)) 60px max(20px, env(safe-area-inset-left,0px)); flex:1; min-width:0}
+  .view{display:none}
+  .view.active{display:block}
+
+  .toolbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap}
+  .seg{display:flex; gap:4px; background:var(--surface-2); padding:3px; border-radius:99px}
+  .seg button{
+    border:none; background:transparent; padding:6px 13px; border-radius:99px; font-size:12.5px;
+    font-weight:600; color:var(--text-muted); cursor:pointer;
+  }
+  .seg button.active{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(20,24,38,.08)}
+
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden}
+  .table-wrap{overflow-x:auto}
+  table{width:100%; border-collapse:collapse; min-width:760px}
+  thead th{
+    text-align:left; font-size:11px; letter-spacing:.03em; text-transform:uppercase; color:var(--text-faint);
+    font-weight:700; padding:12px 16px; border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  tbody td{padding:12px 16px; border-bottom:1px solid var(--border); font-size:13.5px; vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--surface-2)}
+  .prod-cell{display:flex; align-items:center; gap:10px; min-width:200px}
+  .prod-thumb{
+    width:40px;height:40px;border-radius:9px;background:var(--surface-2);flex:none;object-fit:cover;
+    border:1px solid var(--border);
+  }
+  .prod-name{font-weight:600; font-size:13.5px; line-height:1.25}
+  .prod-brand{color:var(--text-muted); font-size:12px}
+  .prod-id{color:var(--text-faint); font-size:11px; font-family:ui-monospace,monospace}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+    padding:4px 10px; border-radius:99px; white-space:nowrap;
+  }
+  .pill .dot{width:6px;height:6px;border-radius:99px}
+  .pill-live{background:var(--success-soft); color:var(--success)}
+  .pill-live .dot{background:var(--success)}
+  .pill-draft{background:var(--surface-2); color:var(--text-muted)}
+  .pill-draft .dot{background:var(--text-faint)}
+  .pill-pause{background:var(--warning-soft); color:var(--warning)}
+  .pill-pause .dot{background:var(--warning)}
+
+  .status-select{
+    border:1px solid var(--border); border-radius:8px; padding:6px 9px; background:var(--surface);
+    color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .badge-row{display:flex; gap:5px; flex-wrap:wrap}
+  .chip{
+    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:99px;
+    background:var(--info-soft); color:var(--info);
+  }
+  .chip.off{background:var(--surface-2); color:var(--text-faint)}
+  .chip.ghost{background:var(--surface-2); color:var(--text-muted)}
+
+  .inv-input{
+    width:84px; padding:7px 9px; border:1px solid var(--border); border-radius:8px;
+    background:var(--surface); color:var(--text); text-align:right;
+  }
+
+  .icon-btn{
+    border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:6px 10px;
+    font-size:12.5px; font-weight:600; color:var(--text); cursor:pointer; display:inline-flex; gap:6px; align-items:center;
+  }
+  .icon-btn:hover{border-color:var(--accent); color:var(--accent)}
+
+  .order-row{cursor:pointer}
+  .order-detail{background:var(--surface-2); display:none}
+  .order-detail.open{display:table-row}
+  .order-detail-inner{padding:14px 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px}
+  .od-block h4{font-size:11px; text-transform:uppercase; letter-spacing:.03em; color:var(--text-faint); margin:0 0 6px; font-weight:700}
+  .od-block p{margin:0; font-size:13px; line-height:1.5}
+  .od-items{list-style:none; margin:0; padding:0; font-size:13px}
+  .od-items li{padding:4px 0; border-bottom:1px dashed var(--border)}
+  .od-items li:last-child{border-bottom:none}
+  .od-items .line-top{display:flex; justify-content:space-between}
+  .od-items .line-meta{color:var(--text-faint); font-size:11px; margin-top:1px}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,12,20,.45); display:none;
+    align-items:flex-start; justify-content:center; z-index:50; overflow-y:auto; padding:40px 16px;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; width:100%; max-width:680px;
+    padding:26px 26px 22px;
+  }
+  .modal h2{font-size:17px; margin:0 0 4px}
+  .modal .modal-sub{font-size:12.5px; color:var(--text-muted); margin:0 0 18px}
+  .form-section{margin-bottom:22px}
+  .form-section:last-of-type{margin-bottom:0}
+  .form-section-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:.04em; font-weight:700;
+    color:var(--text-faint); margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border);
+  }
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 14px}
+  .form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+  .form-grid .full{grid-column:1/-1}
+  .field textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; resize:vertical;
+    background:var(--bg); color:var(--text); min-height:64px; outline:none;
+  }
+  .field.readonly-field .readonly-box{
+    padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2);
+    color:var(--text-muted); font-size:13px;
+  }
+  .toggle-row{display:flex; align-items:center; gap:10px; padding:10px 0 2px}
+  .toggle-row input{width:16px; height:16px; accent-color:var(--accent)}
+  .toggle-row label{font-size:13px; font-weight:600; color:var(--text); cursor:pointer}
+  .pay-options{display:flex; gap:8px; flex-wrap:wrap}
+  .pay-opt{
+    display:flex; align-items:center; gap:7px; border:1px solid var(--border); border-radius:9px;
+    padding:8px 11px; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-muted);
+  }
+  .pay-opt input{accent-color:var(--accent)}
+  .pay-opt.checked{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .modal-foot{display:flex; justify-content:flex-end; gap:10px; margin-top:22px}
+
+  .empty{padding:48px 20px; text-align:center; color:var(--text-faint); font-size:13.5px}
+
+  @media (max-width:880px){
+    .shell{flex-direction:column}
+    .sidebar{
+      position:sticky; top:0; width:100%; height:auto; flex-direction:row; align-items:center;
+      padding:12px max(14px, env(safe-area-inset-left,0px)) 12px max(14px, env(safe-area-inset-right,0px));
+      border-right:none; border-bottom:1px solid var(--border); gap:14px; z-index:6;
+    }
+    .sidebar .login-logo{margin-bottom:0}
+    .nav{flex-direction:row; overflow-x:auto}
+    .nav-item{white-space:nowrap}
+    .sidebar-foot{margin-top:0; padding-top:0; border-top:none; margin-left:auto}
+    .demo-pill{display:none}
+    .form-grid,.form-grid.cols-3{grid-template-columns:1fr}
+  }
+</style>
+
+<!-- ============================= LOGIN ============================= -->
+<div id="login-view">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="mark">Z</div>
+      <div class="word">Zapmattress</div>
+    </div>
+    <p class="login-sub">Admin console — sign in to continue</p>
+    <p class="login-error" id="login-error">Incorrect username or password.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-user">Username</label>
+        <input id="login-user" type="text" autocomplete="username" value="admin">
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Enter password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+    <div class="login-hint">Prototype login — use <strong>admin</strong> / <strong>zapmattress2026</strong>. Not connected to real authentication yet.</div>
+  </div>
+</div>
+
+<!-- ============================= ADMIN SHELL ============================= -->
+<div id="admin-view">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="login-logo">
+        <div class="mark">Z</div>
+        <div class="word">Zapmattress</div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="catalog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Catalog Manager
+        </button>
+        <button class="nav-item" data-view="inventory">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          Inventory
+        </button>
+        <button class="nav-item" data-view="orders">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          Orders
+          <span class="nav-tag" id="orders-badge">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="demo-pill"><span class="dot"></span> Prototype · sample data</div>
+        <button class="nav-item" id="logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <!-- ---- CATALOG ---- -->
+      <div class="view active" id="view-catalog">
+        <div class="topbar">
+          <div>
+            <h1>Catalog Manager</h1>
+            <div class="sub">Products, live status, pricing, specs and payment options</div>
+          </div>
+          <button class="btn btn-primary" id="add-product-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+            Add new product
+          </button>
+        </div>
+        <div class="content">
+          <div class="toolbar">
+            <div class="seg" id="catalog-filter">
+              <button class="active" data-status="all">All</button>
+              <button data-status="live">Live</button>
+              <button data-status="draft">Draft</button>
+              <button data-status="pause">Paused</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Inventory</th>
+                    <th>Delivery</th>
+                    <th>Payment options</th>
+                    <th>Live status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- INVENTORY ---- -->
+      <div class="view" id="view-inventory">
+        <div class="topbar">
+          <div>
+            <h1>Inventory</h1>
+            <div class="sub">Stock on hand per product — edit a count and press Enter or click away to save</div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Product ID</th>
+                    <th>Size / Dimensions</th>
+                    <th>Thickness</th>
+                    <th>Inventory count</th>
+                    <th>Stock level</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- ORDERS ---- -->
+      <div class="view" id="view-orders">
+        <div class="topbar">
+          <div>
+            <h1>Orders</h1>
+            <div class="sub">Click a row for customer &amp; item details. Change status from the dropdown.</div>
+          </div>
+        </div>
+        <div class="content">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Payment mode</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PRODUCT MODAL ============================= -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <h2 id="modal-title">Add new product</h2>
+    <form id="product-form">
+
+      <div class="form-section">
+        <p class="form-section-title">Identifiers</p>
+        <div class="form-grid">
+          <div class="field readonly-field">
+            <label>Product ID</label>
+            <div class="readonly-box" id="f-product-id-display">Auto-generated on save</div>
+          </div>
+          <div class="field">
+            <label>Brand SKU</label>
+            <input id="f-brand-sku" type="text" placeholder="e.g. ZO-QN-ORTHO-6IN">
+            <p class="hint">Your own internal/brand SKU code — entered manually, not auto-generated.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">Basic info</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Product name</label>
+            <input id="f-name" type="text" required>
+          </div>
+          <div class="field">
+            <label>Brand</label>
+            <input id="f-brand" type="text" required>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="f-category">
+              <option>Memory Foam</option>
+              <option>Orthopedic</option>
+              <option>Latex</option>
+              <option>Pocket Spring</option>
+              <option>Grid/Cooling</option>
+              <option>Foldable</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Short description</label>
+            <textarea id="f-shortdesc" placeholder="One line shown on catalog & search cards"></textarea>
+          </div>
+          <div class="field full">
+            <label>Long description</label>
+            <textarea id="f-longdesc" placeholder="Full description shown on the product detail page" style="min-height:100px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">Size &amp; pricing</p>
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label>Size label</label>
+            <select id="f-size-label">
+              <option>Single</option>
+              <option>Double</option>
+              <option>Queen</option>
+              <option>King</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Dimensions (in)</label>
+            <input id="f-dimensions" type="text" placeholder="e.g. 78x60">
+          </div>
+          <div class="field">
+            <label>Thickness (in)</label>
+            <input id="f-thickness" type="number" min="0" step="0.5">
+          </div>
+          <div class="field">
+            <label>MRP (₹)</label>
+            <input id="f-mrp" type="number" min="0">
+          </div>
+          <div class="field">
+            <label>Selling price (₹)</label>
+            <input id="f-price" type="number" min="0" required>
+          </div>
+          <div class="field readonly-field">
+            <label>Discount</label>
+            <div class="readonly-box" id="f-discount-display">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">Specifications</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Firmness</label>
+            <select id="f-firmness">
+              <option>Soft</option>
+              <option>Medium</option>
+              <option>Medium-Firm</option>
+              <option>Firm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Warranty (years)</label>
+            <input id="f-warranty" type="number" min="0">
+          </div>
+          <div class="field full">
+            <label>Material layers</label>
+            <input id="f-materials" type="text" placeholder='e.g. 1" Memory Foam + 5" HR Foam Base'>
+          </div>
+          <div class="field full">
+            <label>Cover fabric</label>
+            <input id="f-fabric" type="text" placeholder="e.g. 250 GSM Anti-Allergenic, Removable & Washable">
+          </div>
+          <div class="field full">
+            <label>Recommended for</label>
+            <input id="f-recommended" type="text" placeholder="Comma-separated, e.g. Back Pain, Side Sleepers, Couples">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">Delivery &amp; status</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Inventory count</label>
+            <input id="f-inventory" type="number" min="0" required>
+          </div>
+          <div class="field">
+            <label>Live status</label>
+            <select id="f-status">
+              <option value="live">Live</option>
+              <option value="draft">Draft</option>
+              <option value="pause">Pause</option>
+            </select>
+          </div>
+          <div class="field full">
+            <div class="toggle-row">
+              <input type="checkbox" id="f-instant-delivery">
+              <label for="f-instant-delivery">Eligible for instant / same-day delivery</label>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Payment options shown on site</label>
+            <div class="pay-options" id="f-payment">
+              <label class="pay-opt"><input type="checkbox" value="cod"> Cash on Delivery</label>
+              <label class="pay-opt"><input type="checkbox" value="prepay"> Pre-Payment</label>
+              <label class="pay-opt"><input type="checkbox" value="call"> Call to Order</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">Media</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Image URL</label>
+            <input id="f-image" type="text" placeholder="https://...">
+          </div>
+          <div class="field">
+            <label>Video URL <span style="font-weight:400;color:var(--text-faint)">(optional)</span></label>
+            <input id="f-video" type="text" placeholder="https://...">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <p class="form-section-title">SEO &amp; content <span style="font-weight:400;color:var(--text-faint);text-transform:none">(optional)</span></p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Meta title</label>
+            <input id="f-meta-title" type="text">
+          </div>
+          <div class="field full">
+            <label>Meta description</label>
+            <textarea id="f-meta-desc"></textarea>
+          </div>
+          <div class="field full">
+            <label>FAQs</label>
+            <textarea id="f-faq" placeholder="One per line, format: Question :: Answer"></textarea>
+            <p class="hint">Example: Is there EMI? :: Yes, No-Cost EMI available.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="modal-save">Save product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ORDER_STATUSES = ["Order Accepted","Packing","Shipping","In-transit","Payment Pending","Payment Completed","Order Delivered"];
+  var ORDER_STATUS_CLASS = {
+    "Order Accepted":"info", "Packing":"info", "Shipping":"info", "In-transit":"info",
+    "Payment Pending":"warning", "Payment Completed":"success", "Order Delivered":"success"
+  };
+
+  function parseFaq(text){
+    if (!text) return [];
+    return text.split("\n").map(function(line){
+      var parts = line.split("::");
+      if (parts.length < 2) return null;
+      var q = parts[0].trim(), a = parts.slice(1).join("::").trim();
+      if (!q || !a) return null;
+      return {q: q, a: a};
+    }).filter(Boolean);
+  }
+  function faqToText(faq){
+    return (faq || []).map(function(f){ return f.q + " :: " + f.a; }).join("\n");
+  }
+
+  var state = {
+    editingId: null,
+    catalogFilter: "all",
+    openOrderId: null,
+    products: [
+      {id:"ZM-ORTHO-ESN-001", brandSku:"ZO-QN-ORTHO-6IN", name:"Zap Ortho Essential Mattress", brand:"Zap Originals", category:"Orthopedic",
+        shortDesc:"Budget orthopedic support mattress for everyday comfort",
+        longDesc:"The Zap Ortho Essential is built for firm, even support at an accessible price. A 5-inch high-resilience foam base carries the body's weight while a 1-inch memory foam top layer softens pressure points — a dependable, no-frills choice for back support without the premium price tag. Delivered same-day across Gurugram with a 100-night trial.",
+        sizeLabel:"Queen", dimensions:"78x60", thickness:6,
+        mrp:12999, price:8709, inventory:27, status:"live", instantDelivery:true,
+        firmness:"Medium-Firm", materials:'1" Memory Foam + 5" HR Foam Base',
+        fabric:"250 GSM Anti-Allergenic, Removable & Washable Cover", warranty:7,
+        recommended:"Back Pain, Side Sleepers, Combination Sleepers",
+        payment:{cod:true, prepay:true, call:false},
+        image:"https://images.unsplash.com/photo-1631052065156-c1e5e5a0c3f5?w=200&q=60",
+        video:"", metaTitle:"Zap Ortho Essential Mattress - Same Day Delivery",
+        metaDesc:"Budget orthopedic mattress with same-day delivery. 7-year warranty, 100-day trial.",
+        faq:[{q:"What makes this different?", a:"Budget orthopedic support with same-day delivery."},{q:"Is there EMI?", a:"Yes, No-Cost EMI available."}]},
+      {id:"ZM-MEMFOAM-DLX-002", brandSku:"SW-QN-MF-8IN", name:"Zap Memory Foam Deluxe", brand:"SleepWell", category:"Memory Foam",
+        shortDesc:"Plush memory foam mattress that contours to your body",
+        longDesc:"A deep 2-inch memory foam layer sits atop a 6-inch high-density base, slowly contouring to the sleeper's shape and easing pressure at the shoulders and hips. The quilted knit cover adds a soft, breathable top feel. Best suited to side sleepers and anyone who prefers a plush, body-hugging mattress over a firm one.",
+        sizeLabel:"Queen", dimensions:"78x60", thickness:8,
+        mrp:15999, price:10399, inventory:18, status:"live", instantDelivery:true,
+        firmness:"Soft", materials:'2" Memory Foam + 6" HD Base Foam',
+        fabric:"300 GSM Quilted Knit Fabric", warranty:10,
+        recommended:"Side Sleepers, Light Body Type",
+        payment:{cod:true, prepay:true, call:false},
+        image:"https://images.unsplash.com/photo-1505693314120-0d443867891c?w=200&q=60",
+        video:"", metaTitle:"Zap Memory Foam Deluxe - Same Day Delivery",
+        metaDesc:"Plush memory foam mattress, same-day delivery, 10-year warranty.",
+        faq:[{q:"Does it sleep hot?", a:"Moderate; pair with a cooling cover for best results."}]},
+      {id:"ZM-LATEX-NAT-003", brandSku:"DX-KG-LATEX-8IN", name:"Zap EcoLatex Natural", brand:"Duroflex", category:"Latex",
+        shortDesc:"Natural latex mattress with 7-zone ergonomic support",
+        longDesc:"An 8-inch natural latex core, zoned into 7 support regions for the shoulders, back and legs, paired with a breathable organic cotton cover. Latex sleeps cooler than foam and responds instantly to movement, making it a strong fit for hot sleepers and anyone who wants a more eco-conscious mattress without giving up support.",
+        sizeLabel:"King", dimensions:"78x72", thickness:8,
+        mrp:28999, price:20299, inventory:9, status:"live", instantDelivery:true,
+        firmness:"Medium", materials:'8" Natural Latex Core with 7-Zone Design',
+        fabric:"Organic Cotton Breathable Cover", warranty:12,
+        recommended:"Hot Sleepers, Eco-Conscious Buyers, Back Sleepers",
+        payment:{cod:false, prepay:true, call:true},
+        image:"https://images.unsplash.com/photo-1631049035182-249067d7618e?w=200&q=60",
+        video:"", metaTitle:"Zap EcoLatex Natural Mattress - Same Day Delivery",
+        metaDesc:"Natural latex mattress, same-day delivery, 12-year warranty.",
+        faq:[{q:"Is it eco-friendly?", a:"Yes, made from natural latex with an organic cotton cover."}]},
+      {id:"ZM-SPRING-PKT-004", brandSku:"KO-QN-POCKET-8IN", name:"Zap Pocket Spring Elevate", brand:"Kurl-on", category:"Pocket Spring",
+        shortDesc:"Individually pocketed springs with memory foam top layer",
+        longDesc:"Individually wrapped pocket springs flex independently under each sleeper, cutting motion transfer between partners, while a 1.5-inch memory foam top layer softens the feel. A breathable knit cover keeps the sleeping surface cool. A strong pick for couples and heavier body types who want spring support with a contemporary foam top.",
+        sizeLabel:"Queen", dimensions:"78x60", thickness:8,
+        mrp:24999, price:16999, inventory:0, status:"pause", instantDelivery:true,
+        firmness:"Medium-Firm", materials:'1.5" Memory Foam + 6.5" Pocket Spring Core',
+        fabric:"Breathable Knit Fabric", warranty:10,
+        recommended:"Couples, Heavy Body Type, Back Sleepers",
+        payment:{cod:true, prepay:false, call:true},
+        image:"https://images.unsplash.com/photo-1540518614846-7eded433c457?w=200&q=60",
+        video:"", metaTitle:"Zap Pocket Spring Elevate - Same Day Delivery",
+        metaDesc:"Pocket spring mattress with zero motion transfer, same-day delivery.",
+        faq:[{q:"Good for couples?", a:"Yes, zero motion transfer design."}]},
+      {id:"ZM-GRID-COOL-005", brandSku:"ZO-KG-GRID-10IN", name:"Zap XpertGrid Cooling", brand:"Zap Originals", category:"Grid/Cooling",
+        shortDesc:"Flexible polymer grid for cushioning with maximum airflow",
+        longDesc:"A 2-inch flexible polymer grid replaces the top foam layer entirely, letting air pass straight through the mattress instead of trapping body heat the way dense foam does. An 8-inch high-resilience foam base underneath keeps the support firm and consistent. Built for hot sleepers, athletes recovering overnight, and anyone who overheats on a traditional foam mattress.",
+        sizeLabel:"King", dimensions:"78x72", thickness:10,
+        mrp:34999, price:24849, inventory:6, status:"live", instantDelivery:true,
+        firmness:"Medium", materials:'2" Polymer Grid + 8" HR Foam Base',
+        fabric:"Cool-Touch Performance Fabric", warranty:10,
+        recommended:"Hot Sleepers, Athletes, Back Pain",
+        payment:{cod:true, prepay:true, call:true},
+        image:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=200&q=60",
+        video:"", metaTitle:"Zap XpertGrid Cooling Mattress - Same Day Delivery",
+        metaDesc:"Cooling grid mattress for hot sleepers, same-day delivery.",
+        faq:[{q:"Does it really sleep cooler?", a:"Yes, the open grid structure allows airflow unlike dense foam."}]},
+      {id:"ZM-FOLD-TRI-006", brandSku:"SW-SG-FOLD-4IN", name:"Zap Foldable Tri-Fold", brand:"SleepWell", category:"Foldable",
+        shortDesc:"Tri-fold foam mattress for guests, kids, and flexible use",
+        longDesc:"A 4-inch, 3-layer foam core that folds flat in three sections for easy storage under a bed or in a cupboard. A zippered cotton cover makes the cover removable for washing. Designed for occasional use — guest stays, kids' rooms, or a spare mattress for travel — rather than as an everyday primary mattress.",
+        sizeLabel:"Single", dimensions:"72x36", thickness:4,
+        mrp:4999, price:3599, inventory:55, status:"draft", instantDelivery:true,
+        firmness:"Medium", materials:"3-Layer HD Foam Core",
+        fabric:"Zippered Cotton Cover", warranty:5,
+        recommended:"Guests, Kids, Budget Buyers",
+        payment:{cod:true, prepay:false, call:false},
+        image:"https://images.unsplash.com/photo-1588046130717-0eb0c9a3ba15?w=200&q=60",
+        video:"", metaTitle:"Zap Foldable Tri-Fold Mattress - Same Day Delivery",
+        metaDesc:"Foldable mattress for guests, same-day delivery.",
+        faq:[{q:"Can it be used daily?", a:"Best for occasional/guest use rather than everyday primary sleeping."}]}
+    ],
+    orders: [
+      {id:"ZM8F2K91A", customer:{name:"Rohit Malhotra", phone:"+91 98xxxxxx12", address:"Flat 402, Orchid Petals, Sector 49, Gurugram, Haryana 122018"},
+        items:[{productId:"ZM-ORTHO-ESN-001", name:"Zap Ortho Essential Mattress", brand:"Zap Originals", sizeLabel:"Queen", qty:1, price:8709}],
+        total:8709, paymentMode:"Cash on Delivery", status:"Shipping", date:"2026-11-20"},
+      {id:"ZM3Q7L02B", customer:{name:"Ananya Sharma", phone:"+91 99xxxxxx47", address:"B-12, DLF Phase 3, Gurugram, Haryana 122002"},
+        items:[{productId:"ZM-MEMFOAM-DLX-002", name:"Zap Memory Foam Deluxe", brand:"SleepWell", sizeLabel:"Queen", qty:1, price:10399}],
+        total:10399, paymentMode:"Pre-Payment", status:"Payment Completed", date:"2026-11-20"},
+      {id:"ZM1X4N77C", customer:{name:"Vikram Chauhan", phone:"+91 97xxxxxx83", address:"House 21, Sushant Lok 1, Gurugram, Haryana 122009"},
+        items:[{productId:"ZM-GRID-COOL-005", name:"Zap XpertGrid Cooling", brand:"Zap Originals", sizeLabel:"King", qty:1, price:24849}],
+        total:24849, paymentMode:"Call to Order", status:"Order Accepted", date:"2026-11-21"},
+      {id:"ZM9D1P23E", customer:{name:"Priya Nair", phone:"+91 98xxxxxx56", address:"Tower C-1104, M3M Merlin, Sector 67, Gurugram, Haryana 122102"},
+        items:[{productId:"ZM-LATEX-NAT-003", name:"Zap EcoLatex Natural", brand:"Duroflex", sizeLabel:"King", qty:1, price:20299}],
+        total:20299, paymentMode:"Pre-Payment", status:"Payment Pending", date:"2026-11-21"},
+      {id:"ZM6H8R45F", customer:{name:"Karan Bedi", phone:"+91 96xxxxxx29", address:"Plot 7, South City 1, Gurugram, Haryana 122001"},
+        items:[{productId:"ZM-FOLD-TRI-006", name:"Zap Foldable Tri-Fold", brand:"SleepWell", sizeLabel:"Single", qty:2, price:3599}],
+        total:7198, paymentMode:"Cash on Delivery", status:"Order Delivered", date:"2026-11-18"}
+    ]
+  };
+
+  function money(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var CATEGORY_CODE = {
+    "Memory Foam":"MEMFOAM", "Orthopedic":"ORTHO", "Latex":"LATEX",
+    "Pocket Spring":"SPRING", "Grid/Cooling":"GRID", "Foldable":"FOLD"
+  };
+  function generateProductId(category){
+    var prefix = "ZM-" + (CATEGORY_CODE[category] || "GEN") + "-";
+    var id;
+    do {
+      id = prefix + Math.random().toString(36).replace(/[^A-Z0-9]/gi, "").slice(0, 3).toUpperCase() + "-" + (100 + Math.floor(Math.random() * 900));
+    } while (state.products.some(function(p){ return p.id === id; }));
+    return id;
+  }
+
+  /* ---------------- Login ---------------- */
+  var loginForm = document.getElementById("login-form");
+  var loginError = document.getElementById("login-error");
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var u = document.getElementById("login-user").value.trim();
+    var p = document.getElementById("login-pass").value;
+    if (u === "admin" && p === "zapmattress2026") {
+      loginError.style.display = "none";
+      document.getElementById("login-view").style.display = "none";
+      document.getElementById("admin-view").style.display = "block";
+      renderAll();
+    } else {
+      loginError.style.display = "block";
+    }
+  });
+  document.getElementById("logout-btn").addEventListener("click", function(){
+    document.getElementById("admin-view").style.display = "none";
+    document.getElementById("login-view").style.display = "flex";
+    document.getElementById("login-pass").value = "";
+  });
+
+  /* ---------------- Nav ---------------- */
+  var navItems = document.querySelectorAll(".nav-item[data-view]");
+  navItems.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      navItems.forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  /* ---------------- Catalog ---------------- */
+  var catalogTbody = document.getElementById("catalog-tbody");
+
+  function stockPill(count){
+    if (count <= 0) return '<span class="pill pill-pause"><span class="dot"></span>Out of stock</span>';
+    if (count <= 10) return '<span class="pill pill-pause"><span class="dot"></span>Low · ' + count + '</span>';
+    return '<span class="pill pill-live"><span class="dot"></span>In stock · ' + count + '</span>';
+  }
+
+  function paymentChips(payment){
+    var labels = [["cod","COD"],["prepay","Prepay"],["call","Call"]];
+    return '<div class="badge-row">' + labels.map(function(l){
+      var on = payment[l[0]];
+      return '<span class="chip' + (on ? '' : ' off') + '">' + l[1] + '</span>';
+    }).join("") + '</div>';
+  }
+
+  function renderCatalog(){
+    var list = state.products.filter(function(p){
+      return state.catalogFilter === "all" || p.status === state.catalogFilter;
+    });
+    if (!list.length) {
+      catalogTbody.innerHTML = '<tr><td colspan="8"><div class="empty">No products in this view.</div></td></tr>';
+      return;
+    }
+    catalogTbody.innerHTML = list.map(function(p){
+      return '<tr>' +
+        '<td><div class="prod-cell"><img class="prod-thumb" src="' + esc(p.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+          '<div><div class="prod-name">' + esc(p.name) + '</div><div class="prod-brand">' + esc(p.brand) + ' · ' + esc(p.sizeLabel) + '</div><div class="prod-id">' + esc(p.id) + (p.brandSku ? ' · SKU ' + esc(p.brandSku) : '') + '</div></div></div></td>' +
+        '<td>' + esc(p.category) + '</td>' +
+        '<td class="num">' + money(p.price) + '</td>' +
+        '<td>' + stockPill(p.inventory) + '</td>' +
+        '<td><span class="chip' + (p.instantDelivery ? '' : ' off') + '">' + (p.instantDelivery ? 'Same-day' : 'Standard') + '</span></td>' +
+        '<td>' + paymentChips(p.payment) + '</td>' +
+        '<td>' +
+          '<select class="status-select" data-id="' + p.id + '" data-field="status">' +
+            ['live','draft','pause'].map(function(s){
+              return '<option value="' + s + '"' + (p.status === s ? ' selected' : '') + '>' + (s === 'live' ? 'Live' : s === 'draft' ? 'Draft' : 'Pause') + '</option>';
+            }).join('') +
+          '</select>' +
+        '</td>' +
+        '<td><button class="icon-btn" data-edit="' + p.id + '">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button></td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  document.getElementById("catalog-filter").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-status]");
+    if (!btn) return;
+    this.querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    state.catalogFilter = btn.dataset.status;
+    renderCatalog();
+  });
+
+  catalogTbody.addEventListener("change", function(e){
+    var sel = e.target.closest("select[data-field='status']");
+    if (!sel) return;
+    var prod = state.products.find(function(p){ return p.id === sel.dataset.id; });
+    if (prod) prod.status = sel.value;
+    renderCatalog();
+    renderInventory();
+  });
+
+  catalogTbody.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-edit]");
+    if (!btn) return;
+    openProductModal(btn.dataset.edit);
+  });
+
+  /* ---------------- Product modal ---------------- */
+  var modal = document.getElementById("product-modal");
+  var payWrap = document.getElementById("f-payment");
+  var discountDisplay = document.getElementById("f-discount-display");
+  var mrpInput = document.getElementById("f-mrp");
+  var priceInput = document.getElementById("f-price");
+
+  function updateDiscountDisplay(){
+    var mrp = Number(mrpInput.value), price = Number(priceInput.value);
+    if (mrp > 0 && price > 0 && mrp >= price) {
+      var pct = Math.round(((mrp - price) / mrp) * 100);
+      discountDisplay.textContent = pct + "% off (auto-calculated)";
+    } else {
+      discountDisplay.textContent = "—";
+    }
+  }
+  mrpInput.addEventListener("input", updateDiscountDisplay);
+  priceInput.addEventListener("input", updateDiscountDisplay);
+
+  function openProductModal(id){
+    state.editingId = id || null;
+    var p = id ? state.products.find(function(x){ return x.id === id; }) : null;
+    document.getElementById("modal-title").textContent = p ? "Edit product" : "Add new product";
+    document.getElementById("f-product-id-display").textContent = p ? p.id : "Auto-generated on save";
+    document.getElementById("f-brand-sku").value = p ? (p.brandSku || "") : "";
+    document.getElementById("f-name").value = p ? p.name : "";
+    document.getElementById("f-brand").value = p ? p.brand : "";
+    document.getElementById("f-category").value = p ? p.category : "Memory Foam";
+    document.getElementById("f-shortdesc").value = p ? p.shortDesc : "";
+    document.getElementById("f-longdesc").value = p ? (p.longDesc || "") : "";
+    document.getElementById("f-size-label").value = p ? p.sizeLabel : "Queen";
+    document.getElementById("f-dimensions").value = p ? p.dimensions : "";
+    document.getElementById("f-thickness").value = p ? p.thickness : "";
+    mrpInput.value = p ? p.mrp : "";
+    priceInput.value = p ? p.price : "";
+    document.getElementById("f-firmness").value = p ? p.firmness : "Medium";
+    document.getElementById("f-warranty").value = p ? p.warranty : "";
+    document.getElementById("f-materials").value = p ? p.materials : "";
+    document.getElementById("f-fabric").value = p ? p.fabric : "";
+    document.getElementById("f-recommended").value = p ? p.recommended : "";
+    document.getElementById("f-inventory").value = p ? p.inventory : "";
+    document.getElementById("f-status").value = p ? p.status : "draft";
+    document.getElementById("f-instant-delivery").checked = p ? !!p.instantDelivery : true;
+    document.getElementById("f-image").value = p ? p.image : "";
+    document.getElementById("f-video").value = p ? p.video : "";
+    document.getElementById("f-meta-title").value = p ? p.metaTitle : "";
+    document.getElementById("f-meta-desc").value = p ? p.metaDesc : "";
+    document.getElementById("f-faq").value = p ? faqToText(p.faq) : "";
+    payWrap.querySelectorAll("input[type=checkbox]").forEach(function(cb){
+      cb.checked = p ? !!p.payment[cb.value] : (cb.value === "cod");
+      cb.closest(".pay-opt").classList.toggle("checked", cb.checked);
+    });
+    updateDiscountDisplay();
+    modal.classList.add("open");
+  }
+
+  payWrap.addEventListener("change", function(e){
+    var cb = e.target.closest("input[type=checkbox]");
+    if (!cb) return;
+    cb.closest(".pay-opt").classList.toggle("checked", cb.checked);
+  });
+
+  document.getElementById("add-product-btn").addEventListener("click", function(){ openProductModal(null); });
+  document.getElementById("modal-cancel").addEventListener("click", function(){ modal.classList.remove("open"); });
+  modal.addEventListener("click", function(e){ if (e.target === modal) modal.classList.remove("open"); });
+
+  document.getElementById("product-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var payment = {
+      cod: payWrap.querySelector("input[value=cod]").checked,
+      prepay: payWrap.querySelector("input[value=prepay]").checked,
+      call: payWrap.querySelector("input[value=call]").checked
+    };
+    var data = {
+      brandSku: document.getElementById("f-brand-sku").value.trim(),
+      name: document.getElementById("f-name").value.trim(),
+      brand: document.getElementById("f-brand").value.trim(),
+      category: document.getElementById("f-category").value,
+      shortDesc: document.getElementById("f-shortdesc").value.trim(),
+      longDesc: document.getElementById("f-longdesc").value.trim(),
+      sizeLabel: document.getElementById("f-size-label").value,
+      dimensions: document.getElementById("f-dimensions").value.trim(),
+      thickness: Number(document.getElementById("f-thickness").value) || 0,
+      mrp: Number(mrpInput.value) || 0,
+      price: Number(priceInput.value) || 0,
+      firmness: document.getElementById("f-firmness").value,
+      warranty: Number(document.getElementById("f-warranty").value) || 0,
+      materials: document.getElementById("f-materials").value.trim(),
+      fabric: document.getElementById("f-fabric").value.trim(),
+      recommended: document.getElementById("f-recommended").value.trim(),
+      inventory: Number(document.getElementById("f-inventory").value) || 0,
+      status: document.getElementById("f-status").value,
+      instantDelivery: document.getElementById("f-instant-delivery").checked,
+      image: document.getElementById("f-image").value.trim(),
+      video: document.getElementById("f-video").value.trim(),
+      metaTitle: document.getElementById("f-meta-title").value.trim(),
+      metaDesc: document.getElementById("f-meta-desc").value.trim(),
+      faq: parseFaq(document.getElementById("f-faq").value),
+      payment: payment
+    };
+    if (state.editingId) {
+      var existing = state.products.find(function(p){ return p.id === state.editingId; });
+      Object.assign(existing, data);
+    } else {
+      data.id = generateProductId(data.category);
+      state.products.unshift(data);
+    }
+    modal.classList.remove("open");
+    renderCatalog();
+    renderInventory();
+  });
+
+  /* ---------------- Inventory ---------------- */
+  var inventoryTbody = document.getElementById("inventory-tbody");
+
+  function renderInventory(){
+    inventoryTbody.innerHTML = state.products.map(function(p){
+      return '<tr>' +
+        '<td><div class="prod-cell"><img class="prod-thumb" src="' + esc(p.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+          '<div><div class="prod-name">' + esc(p.name) + '</div><div class="prod-brand">' + esc(p.brand) + '</div></div></div></td>' +
+        '<td class="prod-id">' + esc(p.id) + '</td>' +
+        '<td>' + esc(p.sizeLabel) + ' · ' + esc(p.dimensions) + '"</td>' +
+        '<td class="num">' + esc(p.thickness) + '"</td>' +
+        '<td><input class="inv-input num" type="number" min="0" value="' + p.inventory + '" data-id="' + p.id + '"></td>' +
+        '<td>' + stockPill(p.inventory) + '</td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  inventoryTbody.addEventListener("change", function(e){
+    var input = e.target.closest("input.inv-input");
+    if (!input) return;
+    var prod = state.products.find(function(p){ return p.id === input.dataset.id; });
+    if (prod) prod.inventory = Math.max(0, Number(input.value) || 0);
+    renderInventory();
+    renderCatalog();
+  });
+
+  /* ---------------- Orders ---------------- */
+  var ordersTbody = document.getElementById("orders-tbody");
+
+  function renderOrders(){
+    document.getElementById("orders-badge").textContent = state.orders.length;
+    ordersTbody.innerHTML = state.orders.map(function(o){
+      var open = state.openOrderId === o.id;
+      var mainRow = '<tr class="order-row" data-order="' + o.id + '">' +
+        '<td class="num">' + esc(o.id) + '</td>' +
+        '<td><div class="prod-name">' + esc(o.customer.name) + '</div><div class="prod-brand">' + esc(o.customer.phone) + '</div></td>' +
+        '<td class="num">' + money(o.total) + '</td>' +
+        '<td>' + esc(o.paymentMode) + '</td>' +
+        '<td><select class="status-select" data-order-status="' + o.id + '">' +
+          ORDER_STATUSES.map(function(s){
+            return '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + s + '</option>';
+          }).join('') +
+        '</select></td>' +
+        '<td>' + esc(o.date) + '</td>' +
+        '</tr>';
+      var detailRow = '<tr class="order-detail' + (open ? ' open' : '') + '" id="detail-' + o.id + '">' +
+        '<td colspan="6"><div class="order-detail-inner">' +
+          '<div class="od-block"><h4>Customer</h4><p>' + esc(o.customer.name) + '<br>' + esc(o.customer.phone) + '</p></div>' +
+          '<div class="od-block"><h4>Delivery address</h4><p>' + esc(o.customer.address) + '</p></div>' +
+          '<div class="od-block"><h4>Items</h4><ul class="od-items">' +
+            o.items.map(function(it){
+              return '<li><div class="line-top"><span>' + esc(it.name) + ' × ' + it.qty + '</span><span class="num">' + money(it.price * it.qty) + '</span></div>' +
+                '<div class="line-meta">' + esc(it.productId) + ' · ' + esc(it.sizeLabel) + ' · ' + esc(it.brand) + '</div></li>';
+            }).join('') +
+          '</ul></div>' +
+        '</div></td></tr>';
+      return mainRow + detailRow;
+    }).join("");
+  }
+
+  ordersTbody.addEventListener("click", function(e){
+    if (e.target.closest("select")) return;
+    var row = e.target.closest("tr.order-row");
+    if (!row) return;
+    var id = row.dataset.order;
+    state.openOrderId = state.openOrderId === id ? null : id;
+    renderOrders();
+  });
+
+  ordersTbody.addEventListener("change", function(e){
+    var sel = e.target.closest("select[data-order-status]");
+    if (!sel) return;
+    var order = state.orders.find(function(o){ return o.id === sel.dataset.orderStatus; });
+    if (order) order.status = sel.value;
+    renderOrders();
+  });
+
+  function renderAll(){
+    renderCatalog();
+    renderInventory();
+    renderOrders();
+  }
+})();
+</script>
