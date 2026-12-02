@@ -1,4 +1,5 @@
-import type { Product } from './types'
+import { PAYMENT_OPTION_LABELS, type Product } from './types'
+import type { Order } from './order-types'
 
 export interface LiraToolResult {
   success: boolean
@@ -12,6 +13,56 @@ interface RecommendationCard {
   firmness: string
   price: number
   slug: string
+}
+
+export function formatProductForLira(p: Product): string {
+  const variantsText = (p.variants || [])
+    .map((v) => {
+      const bank = v.bank_offer_price ? `, Bank Offer: ₹${v.bank_offer_price.toLocaleString('en-IN')}` : ''
+      const stock = v.inventory_count > 0 ? `${v.inventory_count} in stock` : 'Out of stock'
+      return `  • ${v.size_label} (${v.dimensions_in}", ${v.thickness_in}" thick): ₹${v.selling_price.toLocaleString('en-IN')} (MRP ₹${v.mrp.toLocaleString('en-IN')}, ${v.discount_percent}% off${bank}) — ${stock}`
+    })
+    .join('\n')
+
+  const payments = (p.payment_options || [])
+    .map((opt) => PAYMENT_OPTION_LABELS[opt] || opt)
+    .join(', ')
+
+  const faqs = (p.faq_block || [])
+    .map((f) => `  Q: ${f.q} A: ${f.a}`)
+    .join('\n')
+
+  const lines = [
+    `### ${p.product_name} (ID: ${p.product_id}, Brand: ${p.brand}, Category: ${p.category}, Slug: /product/${p.slug})`,
+    p.series_name ? `Series: ${p.series_name}${p.series_tagline ? ` — ${p.series_tagline}` : ''}` : '',
+    `Summary: ${p.short_description}`,
+    p.long_description ? `Details: ${p.long_description}` : '',
+    `Firmness: ${p.firmness} | Materials: ${p.material_layers}${p.cover_fabric ? ` | Cover: ${p.cover_fabric}` : ''}`,
+    `Trial: ${p.trial_period_days} days | Warranty: ${p.warranty_years} years | Rating: ${p.rating_avg ?? 'N/A'} (${p.rating_count ?? 0} reviews)`,
+    p.recommended_for?.length ? `Recommended for: ${p.recommended_for.join(', ')}` : '',
+    p.medical_tags?.length ? `Medical/Support tags: ${p.medical_tags.join(', ')}` : '',
+    `Delivery: Zone ${p.warehouse_zone}, Instant 24h: ${p.instant_delivery_eligible ? 'Yes' : 'No'}, Standard ETA: ${p.standard_eta_hours}h, Store Pickup: ${p.pickup_available ? 'Yes' : 'No'}`,
+    `Payment options: ${payments || 'Cash on Delivery'} | EMI available: ${p.emi_available ? 'Yes' : 'No'}`,
+    variantsText ? `Sizes & Pricing:\n${variantsText}` : '',
+    faqs ? `FAQs:\n${faqs}` : '',
+  ]
+
+  return lines.filter(Boolean).join('\n')
+}
+
+function formatOrderForLira(order: Order): string {
+  const itemsText = (order.items || [])
+    .map((it) => `${it.quantity}x ${it.product_name} (${it.size_label}) @ ₹${Number(it.selling_price).toLocaleString('en-IN')}`)
+    .join(', ')
+
+  return [
+    `Order #${order.order_id} — Status: ${order.status}`,
+    `Customer: ${order.customer_name} (${order.customer_phone})`,
+    `Items: ${itemsText || 'N/A'}`,
+    `Total: ₹${Number(order.total_amount).toLocaleString('en-IN')} | Payment: ${order.payment_mode}`,
+    `Delivery: ${order.delivery_mode} to ${order.delivery_address} (Pincode ${order.pincode}) | ETA: ${order.eta_hours}h`,
+    `Placed at: ${order.created_at}`,
+  ].join('\n')
 }
 
 function toRecommendationCards(products: Product[], preferredSize?: string): RecommendationCard[] {
@@ -59,8 +110,31 @@ export async function executeLiraTool(
         let filtered = products.filter((p) => {
           if (category && !p.category.toLowerCase().includes(category)) return false
           if (firmness && !p.firmness.toLowerCase().includes(firmness)) return false
+          if (size) {
+            const hasSize = (p.variants || []).some((v) =>
+              v.size_label.toLowerCase().includes(size.toLowerCase())
+            )
+            if (!hasSize) return false
+          }
           if (query) {
-            const haystack = `${p.product_name} ${p.category} ${p.short_description} ${p.firmness} ${(p.recommended_for || []).join(' ')}`.toLowerCase()
+            const faqText = (p.faq_block || []).map((f) => `${f.q} ${f.a}`).join(' ')
+            const haystack = [
+              p.product_name,
+              p.brand,
+              p.series_name,
+              p.category,
+              p.short_description,
+              p.long_description,
+              p.firmness,
+              p.material_layers,
+              p.cover_fabric,
+              ...(p.recommended_for || []),
+              ...(p.medical_tags || []),
+              faqText,
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
             if (!haystack.includes(query)) return false
           }
           if (maxBudget) {
@@ -70,14 +144,16 @@ export async function executeLiraTool(
           return true
         })
 
-        if (filtered.length === 0) {
+        const exactMatch = filtered.length > 0
+        if (!exactMatch) {
           filtered = products
         }
 
         const cards = toRecommendationCards(filtered, size)
+        const detailedText = filtered.slice(0, 3).map(formatProductForLira).join('\n\n')
         return {
           success: true,
-          message: `Found ${cards.length} matching mattress(es).`,
+          message: `${exactMatch ? `Found ${filtered.length} matching mattress(es)` : 'No exact match; showing top catalog options'}:\n\n${detailedText}`,
           data: cards,
         }
       }
@@ -89,15 +165,19 @@ export async function executeLiraTool(
         const matches = products.filter(
           (p) =>
             p.product_name.toLowerCase().includes(search) ||
-            p.slug.toLowerCase().includes(search)
+            p.slug.toLowerCase().includes(search) ||
+            p.brand.toLowerCase().includes(search) ||
+            p.product_id.toLowerCase().includes(search)
         )
-        const cards = toRecommendationCards(matches.length > 0 ? matches : products.slice(0, 2), size)
+        const chosen = matches.length > 0 ? matches : products.slice(0, 2)
+        const cards = toRecommendationCards(chosen, size)
+        const detailedText = chosen.map(formatProductForLira).join('\n\n')
         return {
           success: matches.length > 0,
           message:
             matches.length > 0
-              ? `Details for ${cards[0].product_name}.`
-              : `Could not find "${args.productName}", showing top options instead.`,
+              ? `Full details for ${chosen.map((p) => p.product_name).join(', ')}:\n\n${detailedText}`
+              : `Could not find "${args.productName}". Available options:\n\n${detailedText}`,
           data: cards,
         }
       }
@@ -136,8 +216,12 @@ export async function executeLiraTool(
           }
         }
         const json = await res.json()
-        const order = json.order || (Array.isArray(json.orders) ? json.orders[0] : null)
-        if (!order) {
+        const orders: Order[] = json.order
+          ? [json.order]
+          : Array.isArray(json.orders)
+          ? json.orders
+          : []
+        if (orders.length === 0) {
           return {
             success: false,
             message: 'No orders found for that phone number.',
@@ -145,8 +229,8 @@ export async function executeLiraTool(
         }
         return {
           success: true,
-          message: `Order ${order.order_id} is currently ${order.status}.`,
-          data: order,
+          message: orders.map(formatOrderForLira).join('\n\n'),
+          data: orders[0],
         }
       }
 

@@ -5,7 +5,7 @@ import { Mic, MicOff, X, Volume2, VolumeX, AlertCircle, Sparkles, CheckCircle2, 
 import { motion, AnimatePresence } from 'framer-motion';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { LIRA_PERSONA, LIRA_FUNCTION_DECLARATIONS } from '@/lib/lira-persona';
-import { executeLiraTool } from '@/lib/lira-tools-executor';
+import { executeLiraTool, formatProductForLira } from '@/lib/lira-tools-executor';
 import { useWakeLock } from '@/hooks/useWakeLock';
 
 export type VoiceState = 'idle' | 'connecting' | 'listening' | 'speaking' | 'error';
@@ -260,22 +260,15 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
         throw new Error('Gemini API Key or Token is not configured. Please check .env.local.');
       }
 
-      // 3. Pre-load live database catalog inventory into system prompt
+      // 3. Pre-load full live PostgreSQL catalog into system prompt
       let liveCatalogPrompt = '';
       try {
         const catRes = await fetch('/api/catalog');
         if (catRes.ok) {
           const catJson = await catRes.json();
-          const pList = (catJson.products || []).map(
-            (p: any) => {
-              const prices = (p.variants || []).map((v: any) => v.selling_price).filter(Boolean);
-              const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
-              const sizes = (p.variants || []).map((v: any) => v.size_label).join('/');
-              return `- ${p.product_name} (${p.category}, Firmness: ${p.firmness}, Starts at ₹${minPrice.toLocaleString('en-IN')}, Warranty: ${p.warranty_years || 10}yr, Sizes: ${sizes})`;
-            }
-          );
+          const pList = (catJson.products || []).map((p: any) => formatProductForLira(p));
           if (pList.length > 0) {
-            liveCatalogPrompt = `\n\n## LIVE DATABASE CATALOG INVENTORY (PRE-LOADED FROM MONGODB)\n${pList.join('\n')}\n`;
+            liveCatalogPrompt = `\n\n## LIVE DATABASE CATALOG INVENTORY (PRE-LOADED FROM POSTGRESQL)\n${pList.join('\n\n')}\n`;
           }
         }
       } catch (e) {
